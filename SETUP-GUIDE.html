@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lucky Enterprise – Admin Setup Guide</title>
+<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:30px auto;padding:0 18px;line-height:1.7;color:#1b2a44}h1{color:#0a1f44}h2{color:#0ea5c6;margin-top:28px}pre{background:#0a1f44;color:#9be7f5;padding:14px;border-radius:10px;overflow:auto;font-size:13px}code{background:#e6f6fb;padding:2px 6px;border-radius:6px}</style></head><body>
+<h1>Lucky Enterprise – Admin Setup (Firebase, free plan)</h1>
+<p>Ye ek baar ka setup hai (15 minute). Uske baad client phone se login karke products aur price add kar sakta hai aur sabko turant dikhta hai.</p>
+<h2>1. Project banao</h2><p><code>console.firebase.google.com</code> kholo, Google account se login karo → <b>Create a project</b> → naam: <code>lucky-enterprise</code> → Google Analytics band kar do → Create.</p>
+<h2>2. Database</h2><p>Left menu: <b>Build → Firestore Database → Create database</b> → location <code>asia-south1 (Mumbai)</code> → <b>Production mode</b> → Create.</p>
+<h2>3. Admin login banao</h2><p><b>Build → Authentication → Get started → Email/Password</b> enable karo → Save. Phir <b>Users</b> tab → <b>Add user</b> → client ka email aur password daalo. Banne ke baad us user ki <b>User UID</b> copy kar lo.</p>
+<h2>4. Security rules</h2><p>Firestore → <b>Rules</b> tab. Sab hata kar ye daalo, <code>ADMIN_UID</code> ki jagah copy kiya hua UID likho, phir <b>Publish</b>:</p>
+<pre>rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read: if true;
+      allow write: if request.auth != null
+                   && request.auth.uid == 'ADMIN_UID';
+    }
+  }
+}</pre>
+<p>Isse sab log products dekh sakte hain, par badlav sirf tumhara admin user kar sakta hai.</p>
+<h2>5. Website ko connect karo</h2><p>Project settings (gear icon) → <b>Your apps → Web (&lt;/&gt;)</b> → app register karo → <code>firebaseConfig</code> dikhega. <code>index.html</code> ko Notepad se kholo, <code>const FB={...}</code> wali line dhundo aur <code>apiKey</code>, <code>authDomain</code>, <code>projectId</code>, <code>appId</code> ki jagah apni values paste karo. Save karo.</p>
+<h2>6. Netlify par upload</h2><p>Poora folder (index.html, img, media, robots.txt, sitemap.xml) <code>app.netlify.com/drop</code> par drag karo. Login error aaye to Firebase → Authentication → Settings → <b>Authorized domains</b> mein apna <code>xxxx.netlify.app</code> add karo.</p>
+<h2>Client kaise use kare</h2><p>Website kholo → neeche left ⚙️ button → email aur password se login → product ka photo, naam, price daalo → <b>Add Product</b>. Price badalna ya product hatana bhi usi panel mein hota hai.</p>
+</body></html>
